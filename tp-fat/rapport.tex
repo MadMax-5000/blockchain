@@ -1,0 +1,711 @@
+\documentclass[11pt,a4paper,parskip=half,DIV=12,headinclude,footinclude]{scrartcl}
+
+% --- Typographie : Inter, comme les autres rapports du dépôt ---
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{needspace}
+\usepackage{hyperref}
+\usepackage{scrlayer-scrpage}
+
+\setmainfont{Inter}[
+  Path           = ../smartcity/docs/latex/fonts/,
+  Extension      = .ttf,
+  UprightFont    = *-Regular,
+  BoldFont       = *-Bold,
+  ItalicFont     = *-Regular,
+  BoldItalicFont = *-Bold,
+]
+\setsansfont{Inter}[
+  Path           = ../smartcity/docs/latex/fonts/,
+  Extension      = .ttf,
+  UprightFont    = *-Regular,
+  BoldFont       = *-Bold,
+]
+
+% --- Identité visuelle sobre, reprise du rapport CityTrace ---
+\definecolor{ink}{HTML}{17212B}
+\definecolor{muted}{HTML}{667482}
+\definecolor{brand}{HTML}{C46A45}
+\definecolor{branddark}{HTML}{914A31}
+\definecolor{brandsoft}{HTML}{F8EEE9}
+\definecolor{rulecolor}{HTML}{DCE4E8}
+\definecolor{okgreen}{HTML}{2F6B4F}
+
+\setkomafont{title}{\bfseries\fontsize{30}{35}\selectfont\color{ink}}
+\setkomafont{subtitle}{\mdseries\fontsize{13}{18}\selectfont\color{muted}}
+\setkomafont{author}{\small\color{ink}}
+\setkomafont{date}{\small\color{muted}}
+\setkomafont{section}{\bfseries\Large\color{ink}}
+\setkomafont{subsection}{\bfseries\large\color{ink}}
+\setkomafont{caption}{\small\upshape\color{muted}}
+\setkomafont{captionlabel}{\bfseries\upshape\color{branddark}}
+
+\renewcommand*{\sectionformat}{\textcolor{brand}{\thesection\autodot}\enskip}
+\renewcommand*{\subsectionformat}{\textcolor{brand}{\thesubsection\autodot}\enskip}
+\RedeclareSectionCommand[beforeskip=1.8em,afterskip=0.7em,afterindent=false]{section}
+\RedeclareSectionCommand[beforeskip=1.1em,afterskip=0.4em,afterindent=false]{subsection}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlength{\emergencystretch}{3em}
+\setstretch{1.1}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{6pt}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+
+\clearpairofpagestyles
+\ihead{\small\color{muted}TP --- FAT \& RGPD / AI Act}
+\ohead{\small\color{muted}Yassir Hannaoui}
+\setheadsepline{0.4pt}
+\cfoot{\small\color{muted}\pagemark}
+\setkomafont{pagehead}{\normalfont}
+\setkomafont{pagefoot}{\normalfont}
+\pagestyle{scrheadings}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=branddark,
+  urlcolor=branddark,
+  pdftitle={TP --- Framework FAT et double conformité RGPD / AI Act},
+  pdfauthor={Yassir Hannaoui},
+  pdfsubject={Travaux pratiques --- gouvernance de l'IA},
+  pdfcreator={LaTeX}
+}
+
+\newcommand{\ok}{\ensuremath{\square}}
+\newcommand{\good}{\textcolor{okgreen}{\textbf{oui}}}
+\newcommand{\bad}{\textcolor{branddark}{\textbf{non}}}
+\newcommand{\ra}{$\rightarrow$}
+
+\begin{document}
+
+% =====================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{2.2cm}
+  {\color{brand}\rule{3.2cm}{2pt}}\\[1.4em]
+  {\usekomafont{title} Framework FAT\\[0.15em] et double conformité\\[0.15em] RGPD / AI Act\par}
+  \vspace{1.2em}
+  {\usekomafont{subtitle} Travaux pratiques --- analyse de cas, cartographie,\\
+  gouvernance de crise et check-list opérationnelle\par}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Auteur} & Yassir Hannaoui \\[0.35em]
+    \textbf{Cas fil rouge} & Scoring de solvabilité (octroi de crédit) \\[0.35em]
+    \textbf{Organisation} & Banque de détail (cas fictif) \\[0.35em]
+    \textbf{Date} & Décembre 2026 \\[0.35em]
+    \textbf{Livrables} & TP 1 à TP 4 --- fiche, cartographie, note, check-list \\
+  \end{tabular}
+  \vfill
+  {\small\color{muted}Document de travail --- 4 travaux pratiques regroupés en un seul rapport.}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% =====================================================================
+\section{TP 1 --- Analyse FAT du cas d'usage}
+
+\subsection{Cas d'usage et périmètre}
+
+Le cas retenu est un \textbf{scoring de solvabilité} utilisé pour l'octroi d'un crédit à la
+consommation et la fixation d'un plafond de découvert. Le système, nommé \emph{ScoreCredit},
+est fourni par un éditeur spécialisé et déployé par la banque.
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.1cm} X@{}}
+\toprule
+\textbf{Élément} & \textbf{Description} \\
+\midrule
+Entrées & revenus, ancienneté professionnelle, historique de paiement, encours de dettes,
+données de compte (open banking), code postal, âge. \\
+Sortie et décision & probabilité de défaut à 12 mois, score 0--100, puis acceptation, refus ou
+ajustement du plafond. \\
+Personnes & demandeurs de crédit, majeurs, résidents de l'Union européenne. \\
+Données & données personnelles, dont données financières et données déduites (score). \\
+\bottomrule
+\end{tabularx}
+\caption{Périmètre du système ScoreCredit.}
+\end{table}
+
+Le système relève d'une décision automatisée (art. 22 RGPD) et d'un système d'IA \textbf{à haut
+risque} (annexe III, 5 b de l'AI Act). Ce double qualificatif structure l'analyse.
+
+\subsection{Fairness : biais et métriques}
+
+\subsubsection{Biais identifiés}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.6cm} X X@{}}
+\toprule
+\textbf{Source} & \textbf{Mécanisme} & \textbf{Effet attendu} \\
+\midrule
+Données historiques & les crédits passés ont été accordés selon des pratiques discriminatoires ;
+le modèle les reproduit. & reproduction des exclusions passées. \\
+Label « défaut » & le défaut n'est observé que sur les crédits accordés (biais de sélection). &
+le modèle optimise pour la population déjà acceptée. \\
+Variables proxies & code postal (origine, niveau de vie), âge, type de contrat, canal bancaire. &
+discrimination indirecte sur des critères protégés. \\
+Sous-représentation & jeunes actifs, indépendants, immigrés, \emph{thin files} : peu
+d'historique. & performance et taux d'acceptation plus faibles. \\
+Boucle de rétroaction & un groupe refusé génère moins de données, donc un modèle moins précis. &
+écart qui se creuse dans le temps. \\
+\bottomrule
+\end{tabularx}
+\caption{Sources de biais du scoring de solvabilité.}
+\end{table}
+
+\subsubsection{Métriques proposées}
+
+Aucune métrique unique ne garantit l'équité : le théorème d'impossibilité impose de choisir
+ce que l'on protège. Pour un crédit, le préjudice principal est le \textbf{refus injustifié}
+d'une personne solvable, suivi du \textbf{surcoût} pour le groupe défavorisé. Je retiens quatre
+mesures, calculées par groupe protégé et en intersection (sexe $\times$ âge $\times$ origine
+supposée) :
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+  \item \textbf{Disparate impact ratio} (règle des 4/5) : taux d'acceptation du groupe
+        défavorisé / taux du groupe de référence, cible $\geq 0{,}80$ ;
+  \item \textbf{Égalité des chances} : écart de taux de vrais positifs (TPR) entre groupes,
+        cible $\leq 5$ points ;
+  \item \textbf{Calibration} : écart de probabilité prédite à score égal (ECE par groupe),
+        cible $\leq 2$ points, car un score mal calibré fausse la décision et le prix ;
+  \item \textbf{Performance} : AUC et Brier score par sous-groupe, avec un écart maximal
+        documenté, pour détecter les groupes mal servis.
+\end{itemize}
+
+Ces métriques sont mesurées avant mise en production, puis \textbf{trimestriellement} et à
+chaque réentraînement. Un écart hors seuil bloque le déploiement ou déclenche une revue.
+
+\subsection{Accountability : responsabilités, recours, audit}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.0cm} X X@{}}
+\toprule
+\textbf{Acteur} & \textbf{Responsabilité principale} & \textbf{Preuve / trace} \\
+\midrule
+Fournisseur (éditeur) & conception, documentation technique, évaluation de conformité,
+déclaration UE, marquage CE, surveillance après commercialisation. & dossier technique,
+déclaration UE, journal des versions. \\
+Déployeur (banque) & usage conforme, supervision humaine, information des personnes,
+AIPD et FRIA, conservation des logs, signalement des incidents. & AIPD, FRIA, registre,
+procédure de supervision. \\
+DPO & avis sur l'AIPD, registre des traitements, point de contact CNIL. & avis documenté. \\
+Direction des risques & appétit au risque, validation du modèle, comité de crédit. &
+procès-verbal de validation. \\
+Audit interne & contrôle indépendant du dispositif, échantillonnage des décisions. &
+rapport d'audit annuel. \\
+Autorités & ACPR (crédit), CNIL (données), autorité de surveillance du marché (AI Act). &
+notifications, contrôles. \\
+\bottomrule
+\end{tabularx}
+\caption{Répartition des responsabilités (RACI simplifié).}
+\end{table}
+
+\paragraph{Recours.} Toute décision défavorable doit être contestable. Le parcours minimal est :
+(1) notification motivée ; (2) demande de réexamen par un agent humain compétent, avec accès
+aux principaux facteurs ; (3) décision écrite dans un délai cible de 15 jours ouvrés ;
+(4) recours externe (médiateur, ACPR) et, en cas de préjudice, indemnisation au titre de
+l'article 82 du RGPD. L'article 22, paragraphe 3, du RGPD impose l'intervention humaine,
+la possibilité d'exprimer son point de vue et de contester la décision.
+
+\paragraph{Audit.} Trois niveaux : contrôle permanent de la conformité, validation
+indépendante du modèle (seconde ligne), audit interne annuel (troisième ligne). Les éléments
+auditables sont le versioning du modèle et des données, les paramètres, les seuils, les
+décisions et les motifs de dérogation humaine, conservés et horodatés.
+
+\subsection{Transparence : information et documentation}
+
+\paragraph{Aux personnes concernées.} Information claire et accessible sur : l'existence
+d'une décision automatisée et de son rôle ; les catégories de données utilisées et leur
+origine ; la logique générale du score, sans divulguer le modèle ; les conséquences d'un
+refus ; le droit d'obtenir une intervention humaine, d'exprimer son point de vue et de
+contester ; le contact du DPO et les voies de recours. L'AI Act ajoute l'information sur
+l'utilisation d'un système à haut risque (art. 26-11) et le droit à une explication des
+décisions individuelles (art. 86).
+
+\paragraph{Documentation interne.} Deux artefacts complémentaires :
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+  \item \textbf{Model Card} : usage prévu et usages exclus, données d'entraînement,
+        variables et proxies justifiés, performances globales et par groupe, seuils,
+        limites connues, supervision humaine, version, propriétaire, date de revue.
+  \item \textbf{Datasheet} : provenance des données, base légale, période, échantillon,
+        méthode d'étiquetage, biais connus, couverture des groupes, durée de conservation.
+\end{itemize}
+Ces documents alimentent le dossier technique de l'annexe IV de l'AI Act et le registre
+des traitements.
+
+\subsection{Mesures correctives prioritaires}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.6cm} X p{2.6cm} p{1.5cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Action} & \textbf{Responsable} & \textbf{Délai} \\
+\midrule
+1 & Intégrer les quatre métriques d'équité dans la porte de validation du modèle, avec
+seuils bloquants. & Risk / Data Science & 30 j \\
+2 & Corriger le biais de sélection (reject inference) et justifier ou retirer chaque variable
+proxy ; documenter la décision. & Data Science & 60 j \\
+3 & Rendre la revue humaine obligatoire pour tout refus et tout score limite, avec motif
+enregistré. & Opérations crédit & 30 j \\
+4 & Publier une notice candidat (art. 13-14, 22) et un modèle d'explication adapté au grand
+public. & Conformité / DPO & 45 j \\
+5 & Finaliser AIPD et FRIA, les verser au registre et les faire valider par le comité des
+risques. & DPO / Conformité & 60 j \\
+6 & Mettre en place le monitoring continu (dérive, équité, incidents) et un playbook
+d'escalade. & MLOps / RSSI & 90 j \\
+\bottomrule
+\end{tabularx}
+\caption{Plan correctif FAT.}
+\end{table}
+
+% =====================================================================
+\clearpage
+\section{TP 2 --- Cartographie RGPD / AI Act}
+
+\subsection{Chaîne de valeur et rôles}
+
+La banque achète le moteur de score à un éditeur, l'intègre dans son processus de crédit et
+l'exploite elle-même. Elle ne modifie ni le modèle ni son usage prévu.
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.1cm} X X@{}}
+\toprule
+\textbf{Rôle} & \textbf{AI Act} & \textbf{RGPD} \\
+\midrule
+Éditeur du moteur & \textbf{fournisseur} : dossier technique, évaluation de conformité,
+marquage CE, instructions, surveillance après commercialisation. & \textbf{sous-traitant}
+(art. 28) pour les données traitées pour le compte de la banque. \\
+Banque & \textbf{déployeur} : usage conforme, supervision, information, FRIA, logs,
+incidents. & \textbf{responsable de traitement} : finalité, base légale, droits, AIPD. \\
+Importateur / distributeur & uniquement si le produit vient d'un pays tiers ou est mis sur le
+marché par un intermédiaire ; \emph{a priori} non applicable ici. & non applicable. \\
+Bureau de crédit & non concerné par ce déploiement. & \textbf{destinataire} ou responsable
+distinct si la banque lui transmet des données. \\
+Autorités & surveillance du marché, ACPR. & CNIL, ACPR. \\
+\bottomrule
+\end{tabularx}
+\caption{Qualification des rôles.}
+\end{table}
+
+\paragraph{Point de vigilance.} Si la banque adapte substantiellement le modèle, appose sa
+marque ou modifie l'usage prévu, elle devient \textbf{fournisseur} au sens de l'article 25 de
+l'AI Act, avec l'ensemble des obligations correspondantes. Ce point doit être verrouillé
+contractuellement : toute personnalisation passe par une revue de qualification.
+
+\subsection{Classification AI Act}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.3cm} X@{}}
+\toprule
+\textbf{Niveau} & \textbf{Conclusion pour ScoreCredit} \\
+\midrule
+Inacceptable (art. 5) & \bad{} : pas de notation sociale par une autorité publique, pas de
+manipulation, pas d'exploitation d'une vulnérabilité. \\
+Haut risque (annexe III) & \good{} : évaluation de la solvabilité de personnes physiques
+(annexe III, 5 b). \\
+Risque limité (art. 50) & \good{} si une interface dialogue directement avec le client
+(chatbot) : obligation d'indiquer qu'il s'agit d'une IA. \\
+Minimal & \bad{} : le système ne relève pas de cette catégorie. \\
+\bottomrule
+\end{tabularx}
+\caption{Classification au titre de l'AI Act.}
+\end{table}
+
+La qualification « haut risque » déclenche le chapitre III, section 2 : gestion des risques,
+gouvernance des données, documentation technique, journalisation, transparence, supervision
+humaine, exactitude, robustesse et cybersécurité. Le calendrier de l'article 113 place ces
+obligations au 2 août 2026 pour les systèmes de l'annexe III ; ce calendrier doit être suivi
+car il peut évoluer.
+
+\subsection{AIPD et FRIA}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.4cm} X X@{}}
+\toprule
+ & \textbf{AIPD --- RGPD art. 35} & \textbf{FRIA --- AI Act art. 27} \\
+\midrule
+Requise ? & \good{} : évaluation systématique et extensive d'aspects personnels, profilage,
+décision produisant des effets juridiques (art. 35-3 a). & \good{} : déployeur d'un système
+de l'annexe III, point 5 b. \\
+Contenu & description, nécessité et proportionnalité, risques, mesures, avis du DPO. &
+description du système et de son usage, période et fréquence, personnes affectées, risques
+spécifiques, supervision humaine, mesures en cas de matérialisation, gouvernance interne. \\
+Articulation & base de l'analyse des risques. & s'appuie sur l'AIPD (art. 27-4) et la complète. \\
+Suite & registre, revue annuelle. & notification à l'autorité de surveillance du marché. \\
+\bottomrule
+\end{tabularx}
+\caption{Évaluations d'impact requises.}
+\end{table}
+
+\subsection{Obligations de transparence croisées}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.6cm} X@{}}
+\toprule
+\textbf{Obligation} & \textbf{Mise en œuvre concrète} \\
+\midrule
+RGPD art. 13-14 & notice d'information au moment de la collecte : finalité, base légale,
+données, destinataires, durée, droits. \\
+RGPD art. 15 et 22 & accès aux données et au score ; explication de la logique ; intervention
+humaine et contestation. \\
+AI Act art. 13 & instructions d'utilisation du fournisseur : performances, limites, usage
+prévu, supervision à prévoir. \\
+AI Act art. 26-11 & information de la personne qu'elle est soumise à un système à haut
+risque et, le cas échéant, du droit à l'explication. \\
+AI Act art. 86 & explication individuelle claire des facteurs et de la logique de la décision. \\
+AI Act art. 50 & mention « vous interagissez avec une IA » si un chatbot précède la demande. \\
+\bottomrule
+\end{tabularx}
+\caption{Transparence : ce que l'on dit, à qui, quand.}
+\end{table}
+
+\subsection{Fiche de conformité intégrée}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.7cm} X X@{}}
+\toprule
+\textbf{Dimension} & \textbf{RGPD} & \textbf{AI Act} \\
+\midrule
+Rôle de l'organisation & responsable de traitement ; éditeur sous-traitant. & déployeur ;
+éditeur fournisseur. \\
+Niveau de risque / déclencheur & données personnelles, profilage, décision automatisée. &
+haut risque, annexe III 5 b. \\
+Évaluation d'impact & AIPD art. 35, avis du DPO. & FRIA art. 27, notification à l'autorité. \\
+Transparence & art. 13-14, 15, 22. & art. 13, 26-11, 86, 50. \\
+Supervision humaine & art. 22-3 : intervention, point de vue, contestation. & art. 14
+(conception) et 26-2 (affectation à une personne compétente). \\
+Documentation / logs & registre art. 30, accountability art. 5-2, sécurité art. 32. &
+dossier technique art. 11, logs art. 12 et 26-6 (6 mois minimum), qualité art. 17,
+conservation art. 18 (10 ans). \\
+Sécurité & art. 32 : chiffrement, intégrité, disponibilité, test. & art. 15 : exactitude,
+robustesse, cybersécurité, gestion des incidents. \\
+Sous-traitance & contrat art. 28, instructions, audit. & chaîne de valeur art. 25,
+coopération fournisseur / déployeur. \\
+\bottomrule
+\end{tabularx}
+\caption{Fiche de conformité intégrée.}
+\end{table}
+
+\subsection{Synthèse : priorités de conformité}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.25em]
+  \item \textbf{Qualifier et contractualiser} : figer le rôle de déployeur, verrouiller toute
+        modification substantielle, obtenir le dossier technique du fournisseur.
+  \item \textbf{Documenter le haut risque} : dossier technique, Model Card, Datasheet et
+        preuves de conformité.
+  \item \textbf{Réaliser AIPD et FRIA} avant la mise en production, avec avis du DPO et
+        validation du comité des risques.
+  \item \textbf{Rendre les droits effectifs} : notice, accès, explication, réexamen humain,
+        contestation, délais suivis.
+  \item \textbf{Prouver la supervision humaine} : personne nommée, formation, pouvoir
+        d'arrêter ou de corriger, traces des décisions.
+  \item \textbf{Exploiter les logs} : conservation, intégrité, accès contrôlé, revue
+        périodique, durée conforme.
+  \item \textbf{Surveiller et gouverner} : dérive, équité, incidents, registre AI Act et
+        revue annuelle.
+\end{enumerate}
+
+% =====================================================================
+\clearpage
+\section{TP 3 --- Note de gouvernance : scénario RSA-2048}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.6cm} X@{}}
+\toprule
+\textbf{Objet} & Rumeur de cassage de RSA-2048 et position de l'organisation \\
+\textbf{Destinataires} & Comité de direction, comité des risques, RSSI, DPO, direction
+juridique, communication. \\
+\textbf{Émetteur} & Comité de gouvernance IA / cybersécurité \\
+\textbf{Date} & 4 décembre 2026 \\
+\textbf{Classification} & Interne --- diffusion restreinte \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Résumé exécutif}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+  \item \textbf{Aucune preuve publique} de factorisation d'une clé RSA-2048 n'a été publiée.
+        Les déclarations relayées sont des ouï-dire, pas des résultats scientifiques.
+  \item Les travaux sur la cryptographie en treillis sont \textbf{théoriques} et ne
+        constituent pas une attaque pratique contre RSA-2048.
+  \item Les agences (NSA, CISA) recommandent d'accélérer la migration post-quantique tout en
+        confirmant l'absence de menace immédiate et généralisée.
+  \item \textbf{Décision} : ne pas modifier la posture de sécurité sur la base d'une rumeur,
+        mais accélérer le programme de cryptographie agile et post-quantique déjà engagé.
+  \item \textbf{Communication} : une seule voix, des faits sourcés, pas de spéculation.
+\end{itemize}
+
+\subsection{Faits vérifiés et spéculation}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{5.1cm} p{2.1cm} X@{}}
+\toprule
+\textbf{Affirmation} & \textbf{Statut} & \textbf{Constat} \\
+\midrule
+Un laboratoire aurait cassé RSA-2048 & rumeur & aucune publication, aucun facteur, aucun
+protocole de vérification. \\
+Elon Musk dit l'avoir « entendu de plusieurs personnes » & non vérifié & ouï-dire, aucune
+preuve technique. \\
+Anthropic publie des travaux sur les treillis & vérifié & résultat théorique, pas une
+factorisation. \\
+NSA et CISA appellent à accélérer la migration PQC & vérifié & recommandation de long terme,
+sans menace immédiate annoncée. \\
+Une clé RSA-2048 a été factorisée publiquement & faux à ce jour & aucune trace dans les
+journaux publics ni dans la littérature. \\
+\bottomrule
+\end{tabularx}
+\caption{Journal des faits et rumeurs.}
+\end{table}
+
+\paragraph{Protocole de vérification.} Une affirmation n'est retenue que si elle satisfait
+trois critères : (1) source primaire identifiable ; (2) reproduction indépendante par un tiers
+compétent ; (3) cohérence avec les journaux publics (CERT-FR, NIST, ENISA, éditeurs). Sinon,
+le statut reste « rumeur » et ne déclenche aucune action irréversible.
+
+\subsection{Impacts potentiels sur les systèmes critiques}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.1cm} X p{1.4cm}@{}}
+\toprule
+\textbf{Actif} & \textbf{Exposition si RSA-2048 tombe} & \textbf{Priorité} \\
+\midrule
+TLS / HTTPS & interception et déchiffrement du trafic, usurpation de serveurs. & critique \\
+VPN et accès distants & perte de confidentialité, accès aux réseaux internes. & critique \\
+PKI interne et certificats & falsification de signatures, usurpation d'identité. & critique \\
+Signature de code et mises à jour & injection de logiciel malveillant. & élevée \\
+Jetons JWT (RS256) et SAML & falsification de jetons, élévation de privilèges. & élevée \\
+SSH et clés d'administration & accès non autorisé aux serveurs. & élevée \\
+HSM et archivage & clés et données historiques exposées (\emph{harvest now, decrypt later}). & élevée \\
+\bottomrule
+\end{tabularx}
+\caption{Actifs exposés et criticité.}
+\end{table}
+
+\subsection{Plan de communication}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.8cm} p{3.0cm} X@{}}
+\toprule
+\textbf{Public} & \textbf{Qui parle} & \textbf{Message et canal} \\
+\midrule
+Comité de direction & RSSI + DPO & note factuelle, décisions demandées, pas d'alarmisme. \\
+Collaborateurs & Direction + RSSI & message court : rumeur non confirmée, consignes,
+point de contact, prochaine mise à jour. \\
+Clients & Communication + direction & uniquement si impact avéré ; sinon pas de communication
+de crise. \\
+Régulateurs & Direction conformité & information si incident ou si exigence sectorielle. \\
+Partenaires / fournisseurs & Achats + RSSI & demande de confirmation et de plan PQC. \\
+Presse & Porte-parole unique & éléments vérifiés, refus de spéculer, renvoi aux sources. \\
+\bottomrule
+\end{tabularx}
+\caption{Qui dit quoi, quand et avec quelles sources.}
+\end{table}
+
+\paragraph{Principes.} Un seul point de vérité ; pas de commentaire à chaud ; toute
+affirmation externe est sourcée ; mise à jour à cadence fixe (J+1, J+7, puis mensuelle) ;
+distinction explicite entre « vérifié », « en cours de vérification » et « non vérifié ».
+
+\subsection{Mesures immédiates et migration post-quantique}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.6cm} X p{2.7cm} p{1.6cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Action} & \textbf{Responsable} & \textbf{Échéance} \\
+\midrule
+1 & Inventaire cryptographique : algorithmes, clés, certificats, bibliothèques, HSM. & RSSI & 30 j \\
+2 & Vérifier l'absence d'anomalie sur les certificats et les journaux de transparence. & SOC & 7 j \\
+3 & Cartographier la cryptographie agile : points de remplacement, dépendances. & Architecture & 60 j \\
+4 & Activer le chiffrement hybride (X25519 + ML-KEM) sur TLS exposé. & Infra & 6 mois \\
+5 & Tester ML-DSA / SLH-DSA sur les signatures internes et la signature de code. & PKI & 9 mois \\
+6 & Mettre à jour le plan de continuité et le scénario « compromission cryptographique ». & PCA & 3 mois \\
+7 & Former les équipes et intégrer le sujet au comité des risques. & RSSI / RH & 6 mois \\
+\bottomrule
+\end{tabularx}
+\caption{Plan d'action.}
+\end{table}
+
+\paragraph{Trajectoire cible.} Alignement sur les recommandations publiques : dépréciation de
+RSA-2048 et des courbes elliptiques classiques à l'horizon 2030, retrait complet à l'horizon
+2035 (NIST IR 8547) ; priorité aux actifs exposés et aux données à durée de vie longue. Le
+calendrier interne doit être plus court pour les systèmes critiques, sans casser la
+compatibilité avec les partenaires.
+
+\subsection{Lien avec les obligations réglementaires}
+
+\begin{table}[H]
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{3.3cm} X@{}}
+\toprule
+\textbf{Cadre} & \textbf{Obligation mobilisée} \\
+\midrule
+RGPD art. 32 & sécurité des traitements : chiffrement, intégrité, disponibilité, tests
+réguliers. \\
+RGPD art. 33-34 & notification d'une violation sous 72 heures et information des personnes
+si le risque est élevé. \\
+AI Act art. 15 & robustesse et cybersécurité des systèmes d'IA à haut risque. \\
+AI Act art. 72-73 & surveillance après commercialisation et signalement des incidents graves. \\
+DORA & gestion du risque TIC, résilience opérationnelle, notification des incidents. \\
+NIS2 & gestion des risques, chaîne d'approvisionnement, notification. \\
+Accountability & décisions tracées, responsables nommés, preuves conservées. \\
+\bottomrule
+\end{tabularx}
+\caption{Ancrage réglementaire de la note.}
+\end{table}
+
+\subsection{Décisions demandées}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.2em]
+  \item Valider le principe « pas de changement de posture sur rumeur » et le protocole de
+        vérification à trois sources.
+  \item Mandater l'inventaire cryptographique et le plan de migration, avec budget et
+        responsable désigné.
+  \item Approuver la ligne de communication et le porte-parole unique.
+\end{enumerate}
+
+% =====================================================================
+\clearpage
+\section{TP 4 --- Check-list opérationnelle « FAT + double conformité »}
+
+\noindent\footnotesize
+\renewcommand{\arraystretch}{1.08}
+Cette check-list est utilisable en revue de projet avant mise en production. Chaque case
+cochée doit être justifiée par une preuve (document, capture, lien, identifiant de version).
+
+\subsection*{Fairness}
+\begin{tabularx}{\dimexpr\textwidth-12pt\relax}{@{}c X p{4.3cm}@{}}
+\toprule
+ & \textbf{Question} & \textbf{Preuve / commentaire} \\
+\midrule
+\ok & Les données sont-elles représentatives des populations concernées ? & \\
+\ok & Les variables proxies ont-elles été identifiées et justifiées ? & \\
+\ok & Les biais sont-ils mesurés, documentés et acceptés formellement ? & \\
+\ok & Les métriques d'équité et leurs seuils sont-ils définis ? & \\
+\ok & Les résultats sont-ils ventilés par groupe et en intersection ? & \\
+\ok & Un plan de correction et de re-test est-il prévu ? & \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Accountability}
+\begin{tabularx}{\dimexpr\textwidth-12pt\relax}{@{}c X p{4.3cm}@{}}
+\toprule
+ & \textbf{Question} & \textbf{Preuve / commentaire} \\
+\midrule
+\ok & Un responsable est-il nommé pour le modèle et pour la décision ? & \\
+\ok & Les rôles fournisseur / déployeur sont-ils contractualisés ? & \\
+\ok & Un mécanisme de recours humain est-il opérationnel et testé ? & \\
+\ok & Les décisions et motifs de dérogation sont-ils journalisés ? & \\
+\ok & Les modèles et données sont-ils versionnés ? & \\
+\ok & Un audit indépendant est-il planifié ? & \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Transparence}
+\begin{tabularx}{\dimexpr\textwidth-12pt\relax}{@{}c X p{4.3cm}@{}}
+\toprule
+ & \textbf{Question} & \textbf{Preuve / commentaire} \\
+\midrule
+\ok & Les personnes sont-elles informées clairement et à temps ? & \\
+\ok & Une Model Card et une Datasheet existent-elles ? & \\
+\ok & L'explication est-elle adaptée au public (pas de jargon) ? & \\
+\ok & Le droit à l'explication individuelle est-il opérationnel ? & \\
+\ok & La mention « IA » est-elle affichée si un chatbot intervient ? & \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{RGPD}
+\begin{tabularx}{\dimexpr\textwidth-12pt\relax}{@{}c X p{4.3cm}@{}}
+\toprule
+ & \textbf{Question} & \textbf{Preuve / commentaire} \\
+\midrule
+\ok & La base légale est-elle identifiée et documentée ? & \\
+\ok & L'AIPD est-elle réalisée si requise, avec avis du DPO ? & \\
+\ok & Les droits (accès, rectification, effacement, opposition) sont-ils opérationnels ? & \\
+\ok & La minimisation et les durées de conservation sont-elles respectées ? & \\
+\ok & Le contrat de sous-traitance couvre-t-il le traitement ? & \\
+\ok & Le registre des traitements est-il à jour ? & \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{AI Act}
+\begin{tabularx}{\dimexpr\textwidth-12pt\relax}{@{}c X p{4.3cm}@{}}
+\toprule
+ & \textbf{Question} & \textbf{Preuve / commentaire} \\
+\midrule
+\ok & La classification du risque est-elle justifiée et documentée ? & \\
+\ok & Le dossier technique et la déclaration UE sont-ils disponibles ? & \\
+\ok & La supervision humaine est-elle effective (personne, formation, pouvoir d'arrêt) ? & \\
+\ok & La FRIA est-elle réalisée et notifiée si requise ? & \\
+\ok & Le marquage et l'information sur les contenus synthétiques sont-ils prévus ? & \\
+\ok & La surveillance après commercialisation et le signalement d'incidents sont-ils en place ? & \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Sécurité et robustesse}
+\begin{tabularx}{\dimexpr\textwidth-12pt\relax}{@{}c X p{4.3cm}@{}}
+\toprule
+ & \textbf{Question} & \textbf{Preuve / commentaire} \\
+\midrule
+\ok & Des tests de robustesse, de dérive et d'attaques sont-ils réalisés ? & \\
+\ok & Le monitoring post-déploiement est-il actif avec des seuils d'alerte ? & \\
+\ok & Un plan d'incident et de retour arrière est-il testé ? & \\
+\ok & Les dépendances et les accès sont-ils maîtrisés ? & \\
+\ok & Les logs sont-ils protégés, intègres et conservés selon la durée requise ? & \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Décision de revue}
+
+\begin{tabularx}{\dimexpr\textwidth-12pt\relax}{@{}c X p{4.3cm}@{}}
+\toprule
+\ok & Le système peut-il être mis en production ? & \\
+\ok & Les risques résiduels sont-ils acceptés et signés ? & \\
+\ok & Une date de revue est-elle fixée ? & \\
+\bottomrule
+\end{tabularx}
+
+\vspace{1em}
+\noindent\small\color{muted}
+\textbf{Seuils de blocage} : une case « non » sur l'équité mesurée, la base légale, l'AIPD
+lorsqu'elle est requise, la supervision humaine ou la sécurité des logs interdit la mise en
+production.
+
+% =====================================================================
+\section{Références}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.2em]
+  \item Règlement (UE) 2016/679 (RGPD), notamment art. 5, 13-14, 15, 22, 28, 30, 32, 35, 82.
+  \item Règlement (UE) 2024/1689 (AI Act), notamment art. 6, 9-15, 25-27, 50, 72-73, 86, 113
+        et annexes III et IV.
+  \item Règlement (UE) 2022/2554 (DORA) et directive (UE) 2022/2555 (NIS2).
+  \item NIST, \emph{FIPS 203, 204, 205} (2024) et \emph{NIST IR 8547} (projet, 2024).
+  \item NSA, \emph{Commercial National Security Algorithm Suite 2.0} (2022).
+  \item CNIL, \emph{Guide de l'IA} et recommandations sur l'AIPD.
+  \item CISA / NSA / ENISA, avis publics sur la migration post-quantique (2026).
+\end{itemize}
+
+\end{document}

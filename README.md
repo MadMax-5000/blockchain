@@ -14,6 +14,9 @@ pipeline ML Python, pas de base de données. Les résultats sont des fichiers CS
 > **Devoirs 1 & 2 (certificats blockchain)** : projet autonome dans `certificats/` — contrats
 > Hardhat, frontend React, import Excel, ERC-721 et rapport d'audit. Voir
 > [`certificats/README.md`](certificats/README.md).
+>
+> **TP — FAT & RGPD / AI Act** : rapport complet (4 TP) dans `tp-fat/`.
+> Voir [`tp-fat/README.md`](tp-fat/README.md) et `tp-fat/rapport.pdf`.
 
 ---
 
